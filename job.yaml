@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: cats-dogs-data-check
+  namespace: task1b
+
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300
+
+  template:
+    metadata:
+      labels:
+        app: cats-dogs
+        task: data-check
+
+    spec:
+      restartPolicy: Never
+
+      containers:
+        - name: data-check-container
+          image: cats-dogs-web:2.0
+          imagePullPolicy: IfNotPresent
+
+          command: ["node", "-e"]
+          args:

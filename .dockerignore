@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+secret.yaml
+secret.local.yaml
+node_modules
+*.log

@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: cats-dogs-maintenance
+  namespace: task1b
+
+spec:
+  schedule: "0 2 * * *"
+  concurrencyPolicy: Forbid
+
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+
+      template:
+        spec:
+          restartPolicy: Never
+
+          containers:
+            - name: maintenance-container
+              image: cats-dogs-web:2.0
+              imagePullPolicy: IfNotPresent
+
+              command: ["node", "-e"]
+              args:
+                - "console.log('Cats vs Dogs scheduled maintenance started'); 
+console.log('Cleaning temporary application data...'); console.log('Maintenance completed successfully');"

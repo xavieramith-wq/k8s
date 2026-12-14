@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: cats-dogs-config-app
+  namespace: task1b
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: cats-dogs-config-app
+
+  template:
+    metadata:
+      labels:
+        app: cats-dogs-config-app
+
+    spec:
+      containers:
+        - name: cats-dogs-container
+          image: cats-dogs-web:2.0
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 3000
+
+          envFrom:
+            - configMapRef:
+                name: cats-dogs-config
