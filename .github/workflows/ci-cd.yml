@@ -1,0 +1,95 @@
+name: Cats and Dogs CI CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-publish:
+    name: Build, Test and Publish Docker Image
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Generate image tag
+        id: tag
+        shell: bash
+        run: echo "tag=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-web:${{ steps.tag.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ steps.tag.outputs.tag }}
+
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: [self-hosted, windows, x64]
+    needs: build-test-publish
+    env:
+      IMAGE: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/cats-dogs-web:${{ needs.build-test-publish.outputs.image_tag }}
+      IMAGE_TAG: ${{ needs.build-test-publish.outputs.image_tag }}
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Check Kubernetes connection
+        shell: pwsh
+        run: |
+          kubectl config current-context
+          kubectl get nodes
+          kubectl get deployment cats-dogs
+
+      - name: Update Kubernetes Deployment
+        shell: pwsh
+        run: |
+          kubectl set image deployment/cats-dogs "cats-dogs-container=$env:IMAGE"
+
+      - name: Verify rolling update
+        shell: pwsh
+        run: |
+          kubectl rollout status deployment/cats-dogs --timeout=180s
+
+      - name: Verify updated application
+        shell: pwsh
+        run: |
+          kubectl get deployments
+          kubectl get pods -o wide
+          kubectl get services
+          kubectl describe deployment cats-dogs
+          $version = Invoke-RestMethod -Uri "http://127.0.0.1:30082/version"
+          if ($version.version -ne $env:IMAGE_TAG) {
+            throw "Expected application version $env:IMAGE_TAG, received $($version.version)"
+          }

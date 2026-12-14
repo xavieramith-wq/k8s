@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253c">
+    <title>Task 2(a) | CI/CD Practical Guide</title>
+    <style>
+      :root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #19263a; background: #f4f7fb; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      a { color: #315eaa; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem max(1.25rem, calc((100% - 1120px) / 2)); background: #17253c; color: white; }
+      .brand { color: white; font-weight: 800; text-decoration: none; }
+      nav { display: flex; gap: 1.25rem; }
+      nav a { color: #d7e4f7; font-size: .94rem; text-decoration: none; }
+      main { width: min(100% - 2rem, 1120px); margin: 2rem auto 4rem; }
+      .hero { padding: clamp(1.5rem, 4vw, 2.8rem); border-radius: 1.25rem; background: #17253c; color: white; }
+      .eyebrow { color: #9cdbc4; font-size: .76rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: .6rem 0 .75rem; font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; line-height: 1.05; }
+      .hero p { max-width: 55rem; margin-bottom: 0; color: #d2ddeb; font-size: 1.05rem; }
+      .state-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; margin: 1rem 0 2rem; }
+      .state { padding: 1rem; border: 1px solid #e1e8f1; border-radius: .9rem; background: white; }
+      .state strong { display: block; margin-bottom: .3rem; }
+      .state p { margin: 0; color: #66748a; font-size: .9rem; }
+      .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+      aside { position: sticky; top: 1rem; padding: 1rem; border: 1px solid #e1e8f1; border-radius: .9rem; background: white; }
+      aside strong { display: block; margin-bottom: .65rem; }
+      aside a { display: block; padding: .35rem 0; color: #56657b; font-size: .9rem; text-decoration: none; }
+      aside a:hover, aside a:focus-visible { color: #245eb3; text-decoration: underline; }
+      article { min-width: 0; }
+      section.step { margin-bottom: 1rem; padding: 1.35rem 1.5rem; border: 1px solid #e1e8f1; border-radius: .9rem; background: white; }
+      h2 { margin: 0 0 .7rem; font-size: 1.25rem; letter-spacing: -.02em; }
+      h3 { margin: 1.2rem 0 .45rem; font-size: 1rem; }
+      p, li { color: #536176; line-height: 1.65; }
+      p { margin: .45rem 0; }
+      ul, ol { padding-left: 1.25rem; }
+      code { padding: .08rem .3rem; border-radius: .25rem; background: #edf2f8; color: #20314b; font-size: .92em; }
+      pre { overflow: auto; margin: .8rem 0; padding: 1rem; border-radius: .65rem; background: #17253c; color: #edf4ff; line-height: 1.55; }
+      pre code { padding: 0; background: transparent; color: inherit; }
+      .callout { margin: .8rem 0; padding: .8rem 1rem; border-left: 4px solid #d59d39; border-radius: .45rem; background: #fff7e6; color: #654d1e; }
+      .success { border-left-color: #3b9875; background: #edf8f3; color: #285d4c; }
+      .danger { border-left-color: #ba5a55; background: #fff0ef; color: #713e3b; }
+      .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem 1rem; }
+      .checklist li { list-style: none; }
+      .checklist li::before { content: "[ ] "; color: #376e5c; font-weight: 800; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: .65rem; border-bottom: 1px solid #e5eaf1; text-align: left; vertical-align: top; }
+      th { color: #273a55; font-size: .9rem; }
+      td { color: #536176; font-size: .92rem; }
+      footer { color: #718096; font-size: .85rem; text-align: center; }
+      @media (max-width: 800px) {
+        .layout { grid-template-columns: 1fr; }
+        aside { position: static; }
+        aside nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: .25rem 1rem; }
+      }
+      @media (max-width: 560px) {
+        .state-grid, .checklist { grid-template-columns: 1fr; }
+        .topbar { align-items: flex-start; flex-direction: column; }
+        nav { flex-wrap: wrap; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">CATS / DOGS</a>
+      <nav aria-label="Main navigation">
+        <a href="/">App</a>
+        <a href="/guide" aria-current="page">CI/CD practical guide</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <span class="eyebrow">MCA523-5 · DevOps Practical · Task 2(a)</span>
+        <h1>CI/CD and monitoring readiness</h1>
+        <p>Use this checklist to test the app, build a versioned image, publish it to Docker Hub, deploy through GitHub Actions, and verify Kubernetes monitoring.</p>
+      </section>
+
+      <div class="state-grid" aria-label="Local verification summary">
+        <div class="state"><strong>Local app and tests</strong><p>Node 20 smoke tests passed; local Docker image tags were built.</p></div>
+        <div class="state"><strong>Kubernetes app</strong><p>Deployment reports 4/4 ready. The last Pod listing also showed one old ReplicaSet Pod in Error. The Service uses NodePort 30082 because 30080 is already allocated.</p></div>
+        <div class="state"><strong>GitHub pipeline</strong><p>Workflow is prepared. A GitHub remote, repository secrets, and online Windows self-hosted runner are still required to run it.</p></div>
+      </div>
+
+      <div class="layout">
+        <aside>
+          <strong>On this page</strong>
+          <nav aria-label="Guide sections">
+            <a href="#architecture">Architecture</a>
+            <a href="#verify">1. Verify tools</a>
+            <a href="#project">2. Prepare app</a>
+            <a href="#tests">3. Test</a>
+            <a href="#docker">4. Build image</a>
+            <a href="#registry">5. Docker Hub</a>
+            <a href="#secrets">6. GitHub secrets</a>
+            <a href="#git">7. Git repository</a>
+            <a href="#workflow">8. Workflow</a>
+            <a href="#runner">9. Runner</a>
+            <a href="#deploy">10. Deploy</a>
+            <a href="#monitoring">11. Monitoring</a>
+            <a href="#troubleshooting">Troubleshooting</a>
+            <a href="#evidence">Evidence checklist</a>
+          </nav>
+        </aside>
+
+        <article>
+          <section class="step" id="architecture">
+            <h2>Architecture</h2>
+            <p>Push to <code>main</code> triggers GitHub Actions. A GitHub-hosted Ubuntu job checks out the source, runs tests, and builds and pushes a commit-SHA Docker image. A Windows self-hosted runner on the Docker Desktop machine then updates Kubernetes and verifies the rollout.</p>
+            <p>Use a self-hosted runner only for trusted workflows. Never run untrusted pull-request code on a runner that can access your local Kubernetes cluster.</p>
+          </section>
+
+          <section class="step" id="verify">
+            <h2>1. Verify the existing setup</h2>
+            <p>Run these from the project directory in PowerShell. The local cluster context is <code>docker-desktop</code>.</p>
+            <pre><code>docker --version
+git --version
+kubectl version --client
+kubectl config current-context
+kubectl get nodes
+kubectl get deployments
+kubectl get pods
+kubectl get services</code></pre>
+            <p>Confirm the <code>cats-dogs</code> Deployment is available and the <code>cats-dogs-service</code> selects its Pods before continuing.</p>
+          </section>
+
+          <section class="step" id="project">
+            <h2>2. Prepare the application project</h2>
+            <p>The project includes <code>server.js</code>, <code>package.json</code>, <code>package-lock.json</code>, <code>Dockerfile</code>, smoke tests, Kubernetes manifests, and <code>.github/workflows/ci-cd.yml</code>.</p>
+            <p>The app listens on <code>0.0.0.0:3000</code> and provides <code>/health</code>, <code>/ready</code>, and JSON at <code>/version</code>. The web page and this guide are served at <code>/</code> and <code>/guide</code>.</p>
+            <div class="callout"><strong>Classifier note:</strong> the current app is a UI/demo and does not infer a label from an image. Real image classification requires a trained model and its inference code.</div>
+          </section>
+
+          <section class="step" id="tests">
+            <h2>3. Run automated tests</h2>
+            <p>The smoke tests check health, readiness, version, the app page, and the guide page. Node 20 is used in CI.</p>
+            <pre><code>npm ci
+npm test</code></pre>
+            <p>Expected: all five tests pass. If Node.js is not installed locally, the tests can also run in the Node 20 container used for this project.</p>
+          </section>
+
+          <section class="step" id="docker">
+            <h2>4. Build a local Docker image</h2>
+            <pre><code>docker build -t cats-dogs-web:local --build-arg APP_VERSION=local-test .
+docker images cats-dogs-web</code></pre>
+            <p>The Dockerfile accepts <code>APP_VERSION</code> and sets the application port to 3000. The local versions used for the Kubernetes practical are <code>cats-dogs-web:1.0</code> and <code>cats-dogs-web:2.0</code>.</p>
+          </section>
+
+          <section class="step" id="registry">
+            <h2>5. Create a Docker Hub repository</h2>
+            <ol>
+              <li>Create a Docker Hub repository named <code>cats-dogs-web</code>.</li>
+              <li>Use a public repository for the simplest cluster pull, or configure an image pull secret for a private repository.</li>
+              <li>Create a Docker Hub access token with push permission.</li>
+            </ol>
+            <div class="callout danger"><strong>Keep credentials private.</strong> Never put a Docker Hub password or token in source, workflow YAML, screenshots, or this webpage.</div>
+          </section>
+
+          <section class="step" id="secrets">
+            <h2>6. Add GitHub Actions secrets</h2>
+            <p>In the GitHub repository, open <strong>Settings → Secrets and variables → Actions</strong> and create:</p>
+            <ul>
+              <li><code>DOCKERHUB_USERNAME</code> — your Docker Hub username.</li>
+              <li><code>DOCKERHUB_TOKEN</code> — the Docker Hub access token.</li>
+            </ul>
+            <p>Enter secret values only in GitHub's secret form; do not send them in chat or commit them.</p>
+          </section>
+
+          <section class="step" id="git">
+            <h2>7. Connect and push the GitHub repository</h2>
+            <p>This workspace is not currently connected to a Git repository. Replace the placeholder URL with your repository URL. Skip <code>git init</code> if the project is already a repository.</p>
+            <pre><code>git init
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git branch -M main
+git add .
+git commit -m "Add Cats and Dogs CI CD pipeline"
+git push -u origin main</code></pre>
+            <p>If <code>origin</code> already exists, inspect it with <code>git remote -v</code> rather than adding it again.</p>
+          </section>
+
+          <section class="step" id="workflow">
+            <h2>8. GitHub Actions workflow</h2>
+            <p>The workflow at <code>.github/workflows/ci-cd.yml</code> runs on pushes to <code>main</code> and manual dispatch. The first job runs <code>npm ci</code> and <code>npm test</code>, then publishes a Docker Hub image tagged with the commit SHA. Only after that succeeds does the deploy job start.</p>
+            <p>The deployment command updates <code>deployment/cats-dogs</code> and container <code>cats-dogs-container</code>, waits for rollout, checks Kubernetes resources, and compares <code>/version</code> with the image tag.</p>
+          </section>
+
+          <section class="step" id="runner">
+            <h2>9. Configure a Windows self-hosted runner</h2>
+            <ol>
+              <li>In GitHub, open <strong>Settings → Actions → Runners → New self-hosted runner</strong>.</li>
+              <li>Choose Windows and x64. Follow the repository-specific download and registration commands shown by GitHub.</li>
+              <li>Run the runner on the same Windows account that can access Docker Desktop and the Kubernetes context.</li>
+              <li>Start it with <code>.\run.cmd</code> and confirm it is online/Idle before triggering the workflow.</li>
+            </ol>
+            <p>Do not copy the temporary runner registration token into this page or source control.</p>
+          </section>
+
+          <section class="step" id="deploy">
+            <h2>10. Verify the deployment configuration and run</h2>
+            <p>The workflow assumes namespace <code>default</code>, Deployment <code>cats-dogs</code>, container <code>cats-dogs-container</code>, and Service <code>cats-dogs-service</code>.</p>
+            <pre><code>kubectl get deployment cats-dogs -o yaml
+kubectl get services
+kubectl get deployments -A
+kubectl rollout status deployment/cats-dogs</code></pre>
+            <p>After pushing to <code>main</code>, open the GitHub Actions tab and inspect checkout, tests, image publishing, deployment, and rollout verification.</p>
+            <p>Verify the published commit tag in Docker Hub, then check the cluster:</p>
+            <pre><code>kubectl get deployments
+kubectl get pods -o wide
+kubectl get services
+kubectl describe deployment cats-dogs
+kubectl rollout history deployment/cats-dogs</code></pre>
+          </section>
+
+          <section class="step" id="monitoring">
+            <h2>11. Monitoring and alerting</h2>
+            <p>Kubernetes readiness and liveness probes are configured. The cluster has the Prometheus Operator CRD, and Prometheus selects rules labeled <code>release: monitoring</code>. The matching rule definition is <code>k8s/cats-dogs-alert.yaml</code>.</p>
+            <pre><code>kubectl apply -f k8s/cats-dogs-alert.yaml
+kubectl get prometheusrule -n monitoring
+kubectl describe deployment cats-dogs</code></pre>
+            <p>Prometheus evaluates the availability rule. An alert rule does not itself send email or chat messages: configure and test an Alertmanager receiver and route before claiming notifications work.</p>
+            <p>The alert manifest could not be applied during the last run because the Kubernetes API timed out. Retry the apply command when the API is responding.</p>
+          </section>
+
+          <section class="step" id="access">
+            <h2>Open the application</h2>
+            <p>The current cluster already uses NodePort <code>30082</code>, because another Service owns <code>30080</code>. Open <a href="http://127.0.0.1:30082/">http://127.0.0.1:30082/</a> or check <a href="http://127.0.0.1:30082/version">the deployed version</a>.</p>
+            <p>You can also use the practical's port-forward method:</p>
+            <pre><code>kubectl port-forward service/cats-dogs-service 8080:80</code></pre>
+            <p>Keep that terminal open and browse to <a href="http://localhost:8080/">http://localhost:8080/</a>.</p>
+          </section>
+
+          <section class="step" id="troubleshooting">
+            <h2>Troubleshooting</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Symptom</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr><td>Tests fail</td><td>Check <code>/health</code>, <code>/ready</code>, <code>/version</code>, then rerun <code>npm test</code>.</td></tr>
+                  <tr><td>Docker push denied</td><td>Check the Docker Hub username, repository, token permissions, and GitHub secrets.</td></tr>
+                  <tr><td>Deploy job queued</td><td>Start the Windows runner and verify its online status and labels.</td></tr>
+                  <tr><td>ImagePullBackOff</td><td>Check the image name/tag, registry visibility, and cluster pull credentials.</td></tr>
+                  <tr><td>Rollout fails</td><td>Inspect <code>kubectl describe pods</code> and <code>kubectl logs deployment/cats-dogs</code> before changing resources.</td></tr>
+                  <tr><td>Service cannot bind NodePort</td><td>Check all namespaces for an existing NodePort; choose a free port without changing the other Service.</td></tr>
+                  <tr><td>Kubernetes API timeout</td><td>Check Docker Desktop Kubernetes health and retry only after <code>kubectl get nodes</code> responds.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="step" id="evidence">
+            <h2>Evidence and submission checklist</h2>
+            <p>Save readable screenshots in <code>Task_2a_Screenshots</code>.</p>
+            <ul class="checklist">
+              <li>Kubernetes status: Deployment, Pods, Service</li>
+              <li>Passing automated test output</li>
+              <li>Docker build and local image listing</li>
+              <li>Self-hosted runner online</li>
+              <li>Successful full GitHub Actions run</li>
+              <li>Build, test, publish, and deploy stage logs</li>
+              <li>Docker Hub commit-SHA image tag</li>
+              <li>Updated application in the browser</li>
+              <li>Final Kubernetes Deployment and Pod status</li>
+              <li>Monitoring rule/dashboard, if implemented</li>
+            </ul>
+            <div class="callout success"><strong>Completion criteria:</strong> tests pass, the image is published, the runner deploys it, the rollout is ready, the app version matches the commit tag, and monitoring notifications are claimed only after an actual receiver test.</div>
+          </section>
+
+          <footer>Task 2(a) practical guide · Return to the <a href="/">Cats vs Dogs app</a></footer>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

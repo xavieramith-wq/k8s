@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cats-dogs-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: cats-dogs.rules
+      rules:
+        - alert: CatsDogsDeploymentUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="default",
+              deployment="cats-dogs"
+            }
+            <
+            kube_deployment_spec_replicas{
+              namespace="default",
+              deployment="cats-dogs"
+            }
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Cats and Dogs application is unhealthy
+            description: Available replicas are below the desired replica count.
